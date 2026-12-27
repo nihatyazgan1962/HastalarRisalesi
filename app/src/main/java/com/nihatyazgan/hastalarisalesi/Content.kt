@@ -1,4 +1,4 @@
-﻿package com.example.hastalarrisalesi
+package com.nihatyazgan.hastalarisalesi
 
 import java.util.Calendar
 
@@ -536,6 +536,127 @@ Türkçe Anlamı:
 "Senden başka ilah yoktur, sen her noksanlıktan münezzehsin. Muhakkak ki ben nefsime zulmedenlerden oldum."""
     )
 )
+
+fun devaDuasFor(section: Section): List<Dua> {
+    return when (section.categoryId) {
+        "sabir" -> listOf(
+            Dua(
+                title = "Kur'an-ı Kerim'den Sabır ve Teslimiyet Duası",
+                text = """Arapça Okunuşu:
+"İnnâ lillâhi ve innâ ileyhi râciûn." (Bakara, 156)
+"Rabbenâ efrığ aleynâ sabran ve sebbit ekdâmenâ." (Bakara, 250)
+
+Türkçe Anlamı:
+"Biz şüphesiz Allah'a aidiz ve şüphesiz O'na döneceğiz."
+"Ey Rabbimiz! Üzerimize sabır yağdır ve ayaklarımızı sabit kıl." """.trim()
+            ),
+            Dua(
+                title = "Hadîs-i Şerîf'ten Ağrı ve Tahammül Duası",
+                text = """Arapça Okunuşu:
+Sağ el ağrıyan yere konup 3 kere "Bismillâh" dedikten sonra 7 kere:
+"Eûzü bi-izzetillâhi ve kudretihî min şerri mâ ecidü ve uhâziru." (Müslim, Selâm, 67)
+
+Türkçe Anlamı:
+"Hissettiğim ve çekindiğim acının şerrinden Allah'ın izzet ve kudretine sığınırım." """.trim()
+            )
+        )
+        "vehim" -> listOf(
+            Dua(
+                title = "Kur'an-ı Kerim'den Şifa ve Gönül Ferahlığı Duası",
+                text = """Arapça Okunuşu:
+"Ve izâ meridtü fehuve yeşfîn." (Şuarâ, 80)
+"Lâ ilâhe illâ ente sübhâneke innî küntü minez-zâlimîn." (Enbiyâ, 87)
+
+Türkçe Anlamı:
+"Hastalandığım zaman bana şifa veren O'dur."
+"Senden başka ilah yoktur, sen her noksanlıktan münezzehsin; doğrusu ben nefsime zulmedenlerden oldum." """.trim()
+            ),
+            Dua(
+                title = "Hadîs-i Şerîf'ten Vehim ve Kedere Karşı Dua",
+                text = """Arapça Okunuşu:
+"Allâhümme innî eûzü bike minel-hemmi vel-hazen, vel-aczi vel-kesel." (Buhârî, Daavât, 40; Ebû Dâvûd, Edeb, 101)
+
+Türkçe Anlamı:
+"Allah'ım! Üzüntüden, kederden, vehim ve tasadan, acizlikten ve tembellikten Sana sığınırım." """.trim()
+            )
+        )
+        "ibadet" -> listOf(
+            Dua(
+                title = "Kur'an-ı Kerim'den İbadet ve Kulluk Duası",
+                text = """Arapça Okunuşu:
+"Rabbi'c-alnî mukîmes-salâti ve min zürriyyetî, Rabbenâ ve tekabbel duâ." (İbrâhîm, 40)
+
+Türkçe Anlamı:
+"Ey Rabbim! Beni ve soyumdan gelecekleri namazı dosdoğru kılanlardan eyle; Rabbimiz, duamı kabul buyur." """.trim()
+            ),
+            Dua(
+                title = "Hadîs-i Şerîf'ten Zikir, Şükür ve İbadet Yardımı Duası",
+                text = """Arapça Okunuşu:
+"Allâhümme einnî alâ zikrike ve şükrike ve husni ibâdetik." (Ebû Dâvûd, Vitir, 26)
+
+Türkçe Anlamı ve Müjdesi:
+"Allah'ım! Seni zikretmek, Sana şükretmek ve Sana en güzel şekilde ibadet etmekte bana yardım eyle."
+(Hadîs-i Şerîf: "Bir kul hastalandığında, sağlıklı iken yaptığı ibadetlerin sevabı ona eksiksiz yazılır." — Buhârî, Cihâd, 134)""".trim()
+            )
+        )
+        "olum" -> listOf(
+            Dua(
+                title = "Kur'an-ı Kerim'den Güzel Akıbet ve İman Selameti Duası",
+                text = """Arapça Okunuşu:
+"Teveffenî müslimen ve elhıknî bis-sâlihîn." (Yûsuf, 101)
+
+Türkçe Anlamı:
+"Ruhumu Müslüman olarak al ve beni salih kullarının arasına kat." """.trim()
+            ),
+            Dua(
+                title = "Hadîs-i Şerîf'ten Hayırlı Ömür ve Teslimiyet Duası",
+                text = """Arapça Okunuşu:
+"Allâhümme ahyinî mâ kânetil-hayâtü hayran lî ve teveffenî izâ kânetil-vefâtü hayran lî." (Buhârî, Merdâ, 19; Müslim, Zikir, 10)
+
+Türkçe Anlamı:
+"Allah'ım! Yaşamak benim için hayırlı olduğu sürece beni yaşat; vefat etmek benim için hayırlı olduğunda da emanetini teslim al." """.trim()
+            )
+        )
+        "sukur" -> listOf(
+            Dua(
+                title = "Kur'an-ı Kerim'den Nimetlere Şükür Duası",
+                text = """Arapça Okunuşu:
+"Rabbi evzi'nî en eşküre ni'metekel-letî en'amte aleyye ve alâ vâlideyye ve en a'mele sâlihan terdâhü." (Neml, 19)
+
+Türkçe Anlamı:
+"Ey Rabbim! Bana ve anne babama verdiğin nimetlere şükretmemi ve razı olacağın salih ameller işlememi bana ilham eyle." """.trim()
+            ),
+            Dua(
+                title = "Hadîs-i Şerîf'ten Af ve Afiyet Duası",
+                text = """Arapça Okunuşu:
+"Allâhümme innî es'elükel-afve vel-âfiyete fid-dünyâ vel-âhireh." (Tirmizî, Daavât, 85; İbn Mâce, Duâ, 5)
+
+Türkçe Anlamı:
+"Allah'ım! Senden dünya ve ahirette af ve afiyet (sağlık, huzur ve esenlik) dilerim." """.trim()
+            )
+        )
+        else -> listOf(
+            Dua(
+                title = "Kur'an-ı Kerim'den Hz. Eyyûb (A.S.) Rahmet Duası",
+                text = """Arapça Okunuşu:
+"Ennî messeniyed-durru ve ente erhamur-râhimîn." (Enbiyâ, 83)
+"Rabbenâ âtinâ min ledünke rahmeten ve heyyi' lenâ min emrinâ raşedâ." (Kehf, 10)
+
+Türkçe Anlamı:
+"Ya Rabbi! Başıma bu dert geldi, sen merhametlilerin en merhametlisisin."
+"Ey Rabbimiz! Bize katından bir rahmet ver ve işimizde bizim için bir kurtuluş ve doğruluk hazırla." """.trim()
+            ),
+            Dua(
+                title = "Hadîs-i Şerîf'ten Şifa ve Refakat Duası",
+                text = """Arapça Okunuşu:
+"Allâhümme Rabben-nâs! Ezhibil-be's, işfi ente'ş-şâfî, lâ şifâe illâ şifâük, şifâen lâ yuğâdiru sekamâ." (Buhârî, Tıb, 38)
+
+Türkçe Anlamı:
+"Ey insanların Rabbi olan Allah'ım! Bu sıkıntıyı gider, şifa ver. Şifa veren ancak Sensin; Senin şifandan başka şifa yoktur." """.trim()
+            )
+        )
+    }
+}
 
 fun todaySection(): Section {
     val day = Calendar.getInstance().get(Calendar.DAY_OF_YEAR)

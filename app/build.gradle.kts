@@ -13,11 +13,11 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.example.hastalarrisalesi"
+    namespace = "com.nihatyazgan.hastalarisalesi"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.example.hastalarrisalesi"
+        applicationId = "com.nihatyazgan.hastalarisalesi"
         minSdk = 24
         targetSdk = 34
         versionCode = 1
@@ -41,6 +41,18 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+        }
+    }
+
+    applicationVariants.all {
+        val variant = this
+        outputs.all {
+            val output = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
+            output.outputFileName = if (variant.buildType.name == "release") {
+                "Hastalar Risalesi.apk"
+            } else {
+                "Hastalar Risalesi-${variant.buildType.name}.apk"
+            }
         }
     }
 

@@ -55,26 +55,18 @@ if (Test-Path $gradlew) {
   $gradleCmd = $gradle
 }
 
-Write-Host ">> APK derleniyor (Release + Debug)..."
-& $gradleCmd assembleRelease assembleDebug --no-daemon
+Write-Host ">> APK derleniyor (Release)..."
+& $gradleCmd assembleRelease --no-daemon
 
 New-Item -ItemType Directory -Force -Path $Gemini | Out-Null
 
-if (Test-Path "app\build\outputs\apk\release\app-release.apk") {
-  Copy-Item "app\build\outputs\apk\release\app-release.apk" "HastalarRisalesi-release.apk" -Force
-  Copy-Item "app\build\outputs\apk\release\app-release.apk" "$Gemini\HastalarRisalesi-release.apk" -Force
-}
-
-if (Test-Path "app\build\outputs\apk\debug\app-debug.apk") {
-  Copy-Item "app\build\outputs\apk\debug\app-debug.apk" "HastalarRisalesi-debug.apk" -Force
-  Copy-Item "app\build\outputs\apk\debug\app-debug.apk" "$Gemini\HastalarRisalesi-debug.apk" -Force
+if (Test-Path "app\build\outputs\apk\release\Hastalar Risalesi.apk") {
+  Copy-Item "app\build\outputs\apk\release\Hastalar Risalesi.apk" "Hastalar Risalesi.apk" -Force
+  Copy-Item "app\build\outputs\apk\release\Hastalar Risalesi.apk" "$Gemini\Hastalar Risalesi.apk" -Force
 }
 
 Write-Host ""
-Write-Host "TAMAM. Uretilen APK dosyalari:"
-if (Test-Path "HastalarRisalesi-release.apk") {
-  Write-Host "Release APK (Imzali): $Proje\HastalarRisalesi-release.apk"
-}
-if (Test-Path "HastalarRisalesi-debug.apk") {
-  Write-Host "Debug APK: $Proje\HastalarRisalesi-debug.apk"
+Write-Host "TAMAM. Uretilen APK dosyasi:"
+if (Test-Path "Hastalar Risalesi.apk") {
+  Write-Host "Release APK (Imzali): $Proje\Hastalar Risalesi.apk"
 }

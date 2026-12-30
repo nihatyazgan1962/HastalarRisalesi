@@ -17,7 +17,6 @@ Bediüzzaman Said Nursi Hazretleri'nin Risale-i Nur Külliyatı'ndan **Hastalar 
 - **Günlük Hatırlatmalar:** Günün dilediğiniz saatlerinde (sabah, öğle, akşam) sizi teselli edecek günlük hatırlatmalar kurabilirsiniz.
 - **Göz Yormayan Rahat Okuma:** Yazı boyutunu dilediğiniz gibi büyütüp küçültebilir, tam ekran okuyabilir ve akşamları rahat okumak için **Gece Modu**'nu açabilirsiniz.
 - **Favoriler ve Hızlı Geçiş:** Sevdiğiniz bölümleri favorilerinize ekleyebilir, içindekiler (**Fihrist**) listesinden istediğiniz Devâ'ya anında geçebilirsiniz.
-- **Tamamen İnternetsiz ve Reklamsız:** Uygulama internet izni gerektirmez ve hiçbir reklam içermez.
 
 ---
 

@@ -14,7 +14,7 @@ if (-not (Get-Command java -ErrorAction SilentlyContinue)) {
 }
 
 # Android SDK tespiti (Mevcut SDK varsa tekrar indirme)
-if (-not $Klasor -and (Test-Path "$env:LOCALAPPDATA\Android\Sdk\platforms\android-34")) {
+if (-not $Klasor -and (Test-Path "$env:LOCALAPPDATA\Android\Sdk\platforms\android-36")) {
   $Sdk = "$env:LOCALAPPDATA\Android\Sdk"
   Write-Host ">> Mevcut Android SDK kullaniliyor: $Sdk"
 } elseif (Test-Path (Join-Path $Gemini "android-sdk")) {
@@ -33,7 +33,7 @@ if (-not $Klasor -and (Test-Path "$env:LOCALAPPDATA\Android\Sdk\platforms\androi
   }
   Write-Host ">> SDK paketleri kuruluyor (lisanslar kabul ediliyor)..."
   ("y`n" * 30) | & $sdkmanager --licenses | Out-Null
-  & $sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+  & $sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 }
 
 $env:GRADLE_USER_HOME = "C:\Users\Nihat\Documents\Gemini\_cache\gradle"

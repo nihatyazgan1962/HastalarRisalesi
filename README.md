@@ -22,7 +22,7 @@ Bediüzzaman Said Nursi Hazretleri'nin Risale-i Nur Külliyatı'ndan **Hastalar 
 
 ## Teknik Bilgiler
 
-- **Platform:** Android (minSdk 24 / Android 7.0+, targetSdk 34)
+- **Platform:** Android (minSdk 24 / Android 7.0+, targetSdk 36)
 - **Teknoloji:** Kotlin + Jetpack Compose (Material 3)
 - **Paket Adı:** `com.nihatyazgan.hastalarrisalesi`
 - **Ses ve Bildirimler:** 25 Devâ için yerleşik ses dosyaları (`res/raw/*.ogg`), dualar için Türkçe TTS desteği (cihazda Türkçe ses verisi yüklü olmalıdır) ve zamanlanmış günlük hatırlatmalar.

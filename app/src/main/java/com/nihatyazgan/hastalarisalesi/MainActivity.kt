@@ -9,29 +9,31 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
-import android.speech.tts.TextToSpeech
-import android.speech.tts.UtteranceProgressListener
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.text.ClickableText
@@ -39,6 +41,8 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.Color
@@ -56,7 +60,6 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextLayoutResult
-import java.util.Locale
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -299,7 +302,7 @@ fun App(
                     0 -> Today { openSection(it) }
                     1 -> SectionList(sections) { openSection(it) }
                     2 -> LugatScreen()
-                    else -> DuaScreen(prefs, lastSection)
+                    else -> DuaScreen(prefs, lastSection, rate)
                 }
             }
         }
@@ -631,10 +634,15 @@ fun Reader(
     val coroutineScope = rememberCoroutineScope()
     val density = LocalDensity.current
     val view = LocalView.current
-    var isTtsSpeaking by remember { mutableStateOf(false) }
+    var isTtsSpeaking by remember(section.id) { mutableStateOf(false) }
+    var activeSegmentIndex by remember(section.id) { mutableIntStateOf(-1) }
     var containerCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
-    var textCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
-    var textLayoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
+
+    val (blocks, segments) = remember(section.id, section.body) {
+        parseBodyToBlocksAndSegments(section.body)
+    }
+    val blockCoordsMap = remember(section.id) { mutableMapOf<Int, LayoutCoordinates>() }
+    val blockLayoutsMap = remember(section.id) { mutableMapOf<Int, TextLayoutResult>() }
 
     val keepScreenAwake = true
     DisposableEffect(Unit) {
@@ -647,6 +655,49 @@ fun Reader(
     LaunchedEffect(section.id) {
         scrollState.scrollTo(0)
         isAutoScrollEnabled = false
+        activeSegmentIndex = -1
+    }
+
+    // Ses veya TTS durduğunda ok işaretini temizle
+    LaunchedEffect(AudioController.isPlaying, isTtsSpeaking) {
+        if (!AudioController.isPlaying && !isTtsSpeaking) {
+            activeSegmentIndex = -1
+        }
+    }
+
+    // Aktif okunan satıra yumuşak otomatik kaydırma
+    LaunchedEffect(activeSegmentIndex) {
+        if (activeSegmentIndex !in segments.indices) return@LaunchedEffect
+        val seg = segments[activeSegmentIndex]
+        val cCoords = containerCoords ?: return@LaunchedEffect
+        val bCoords = blockCoordsMap[seg.blockIndex] ?: return@LaunchedEffect
+        if (!cCoords.isAttached || !bCoords.isAttached) return@LaunchedEffect
+
+        val viewportHeight = cCoords.size.height.toFloat()
+        val blockTopOnScreen = bCoords.positionInRoot().y - cCoords.positionInRoot().y
+        val lineOffsetPx = if (!seg.isArabic) {
+            val layout = blockLayoutsMap[seg.blockIndex]
+            val blockTextLen = blocks.getOrNull(seg.blockIndex)?.text?.length ?: 0
+            if (layout != null && blockTextLen > 0) {
+                val safeOffset = seg.startInBlock.coerceIn(0, blockTextLen - 1)
+                layout.getLineTop(layout.getLineForOffset(safeOffset))
+            } else 0f
+        } else 0f
+
+        val activeLineY = blockTopOnScreen + lineOffsetPx
+        val topThreshold = viewportHeight * 0.16f
+        val bottomThreshold = viewportHeight * 0.68f
+        if (activeLineY > bottomThreshold || activeLineY < topThreshold) {
+            val desiredY = viewportHeight * 0.34f
+            val delta = (activeLineY - desiredY).toInt()
+            val target = (scrollState.value + delta).coerceIn(0, scrollState.maxValue)
+            if (kotlin.math.abs(target - scrollState.value) > 12) {
+                scrollState.animateScrollTo(
+                    target,
+                    animationSpec = tween(durationMillis = 360, easing = LinearEasing)
+                )
+            }
+        }
     }
 
     // Otomatik sürekli yavaşça yukarı kaydırma döngüsü (Auto-Scroll)
@@ -717,51 +768,22 @@ fun Reader(
 
         // Seslendirme çubuğu (Nazım Gökçek stüdyo kaydı veya TTS)
         AudioPlayerBar(
+            sectionId = section.id,
             audioResName = section.audioRes,
             title = section.title,
-            text = section.body,
+            segments = segments,
             rate = rate,
             autoPlay = autoPlay,
             onAutoPlayConsumed = onAutoPlayConsumed,
             onTtsSpeakingChange = { isTtsSpeaking = it },
+            onActiveSegmentChange = { segIdx -> activeSegmentIndex = segIdx },
             onProgress = { fraction ->
-                val cCoords = containerCoords
-                val tCoords = textCoords
-                val layout = textLayoutResult
-                if (cCoords != null && tCoords != null && layout != null && cCoords.isAttached && tCoords.isAttached) {
-                    val viewportHeight = cCoords.size.height.toFloat()
-                    val textTopOnScreen = tCoords.positionInRoot().y - cCoords.positionInRoot().y
-                    val textBottomOnScreen = textTopOnScreen + layout.size.height
-
-                    // Devanın tamamı ekrana sığıyorsa kaydırma yapma, sayfa tam görünsün
-                    if (textBottomOnScreen > viewportHeight && section.body.isNotEmpty()) {
-                        val charIndex = (fraction * section.body.length)
-                            .toInt()
-                            .coerceIn(0, section.body.length - 1)
-                        val currentLine = layout.getLineForOffset(charIndex)
-                        val lineBottomOnScreen = textTopOnScreen + layout.getLineBottom(currentLine)
-                        val bottomMarginPx = with(density) { 110.dp.toPx() }
-
-                        // Okunan kısım ekranın alt satırına yaklaştığında yumuşakça yukarı kaydır
-                        if (lineBottomOnScreen > viewportHeight - bottomMarginPx) {
-                            val delta = (lineBottomOnScreen - (viewportHeight - bottomMarginPx)).toInt()
-                            val extraPaddingPx = with(density) { 32.dp.toPx() }
-                            val maxNeededScroll = (scrollState.value + (textBottomOnScreen - viewportHeight) + extraPaddingPx)
-                                .toInt()
-                                .coerceAtLeast(0)
-                            val target = (scrollState.value + delta)
-                                .coerceAtMost(maxNeededScroll)
-                                .coerceIn(0, scrollState.maxValue)
-
-                            if (target > scrollState.value) {
-                                coroutineScope.launch {
-                                    scrollState.animateScrollTo(
-                                        target,
-                                        animationSpec = tween(durationMillis = 340, easing = LinearEasing)
-                                    )
-                                }
-                            }
-                        }
+                if (!isTtsSpeaking && segments.isNotEmpty()) {
+                    val totalChars = segments.last().charEnd.coerceAtLeast(1)
+                    val charPos = (fraction * totalChars).toInt().coerceIn(0, totalChars)
+                    val matched = segments.firstOrNull { charPos < it.charEnd } ?: segments.last()
+                    if (activeSegmentIndex != matched.globalIndex) {
+                        activeSegmentIndex = matched.globalIndex
                     }
                 }
             }
@@ -800,16 +822,119 @@ fun Reader(
 
         Spacer(Modifier.height(16.dp))
 
-        // İnteraktif lügatçeli metin: kelimelere tıklanabilir
-        LugatInteractiveText(
-            text = section.body,
-            fontSize = font,
-            modifier = Modifier.onGloballyPositioned { textCoords = it },
-            onTextLayout = { textLayoutResult = it },
-            onWordClick = { entry ->
-                selectedWordEntry = entry
+        // İnteraktif lügatçeli metin + Arapça RTL bloklar + okunurken ok göstergesi (➤)
+        val activeSeg = segments.getOrNull(activeSegmentIndex)
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            blocks.forEach { block ->
+                val isBlockActive = activeSeg != null && activeSeg.blockIndex == block.index
+                if (block.isArabic) {
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .onGloballyPositioned { blockCoordsMap[block.index] = it },
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (isBlockActive) {
+                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f)
+                        } else {
+                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
+                        },
+                        border = BorderStroke(
+                            width = if (isBlockActive) 2.dp else 1.dp,
+                            color = if (isBlockActive) {
+                                Color(0xFFC02222)
+                            } else {
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
+                            }
+                        )
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier.width(24.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (isBlockActive) {
+                                    Text(
+                                        text = "➤",
+                                        fontSize = 18.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color(0xFFC02222)
+                                    )
+                                }
+                            }
+                            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                                Text(
+                                    text = block.text,
+                                    modifier = Modifier.weight(1f),
+                                    style = TextStyle(
+                                        fontSize = (font + 6f).sp,
+                                        lineHeight = ((font + 6f) * 1.9f).sp,
+                                        fontFamily = FontFamily.Serif,
+                                        fontWeight = FontWeight.Medium,
+                                        textAlign = TextAlign.Center,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        hyphens = Hyphens.None,
+                                        lineBreak = LineBreak.Paragraph
+                                    )
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    var blockLayout by remember(section.id, block.index) { mutableStateOf<TextLayoutResult?>(null) }
+                    val arrowOffsetDp = remember(blockLayout, isBlockActive, activeSeg?.startInBlock) {
+                        val layout = blockLayout
+                        if (isBlockActive && layout != null && block.text.isNotEmpty()) {
+                            val safeOffset = activeSeg!!.startInBlock.coerceIn(0, block.text.length - 1)
+                            val line = layout.getLineForOffset(safeOffset)
+                            with(density) { layout.getLineTop(line).toDp() }
+                        } else 0.dp
+                    }
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .onGloballyPositioned { blockCoordsMap[block.index] = it }
+                    ) {
+                        if (isBlockActive) {
+                            Text(
+                                text = "➤",
+                                fontSize = 17.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFFC02222),
+                                modifier = Modifier
+                                    .width(24.dp)
+                                    .offset(y = arrowOffsetDp)
+                            )
+                        }
+                        Box(modifier = Modifier.padding(start = 24.dp).fillMaxWidth()) {
+                            LugatInteractiveText(
+                                text = block.text,
+                                fontSize = if (block.isHeader) font + 2f else font,
+                                isHeader = block.isHeader,
+                                highlightRange = if (isBlockActive) {
+                                    activeSeg!!.startInBlock until activeSeg.endInBlock
+                                } else null,
+                                onTextLayout = {
+                                    blockLayout = it
+                                    blockLayoutsMap[block.index] = it
+                                },
+                                onWordClick = { entry ->
+                                    selectedWordEntry = entry
+                                }
+                            )
+                        }
+                    }
+                }
             }
-        )
+        }
 
         Spacer(Modifier.height(24.dp))
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -1080,23 +1205,26 @@ fun LugatInteractiveText(
     text: String,
     fontSize: Float,
     modifier: Modifier = Modifier,
+    isHeader: Boolean = false,
+    highlightRange: IntRange? = null,
     onTextLayout: (TextLayoutResult) -> Unit = {},
     onWordClick: (LugatEntry) -> Unit
 ) {
     val highlightColor = MaterialTheme.colorScheme.primary
     val textColor = MaterialTheme.colorScheme.onBackground
+    val readingBg = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
 
-    // Kelime parçalarına ayırıp AnnotatedString oluştur
-    val (annotatedString, wordMap) = remember(text, highlightColor, textColor) {
+    // Kelime parçalarına ayırıp AnnotatedString oluştur (tireli tamlamaları bölmeden)
+    val (annotatedString, wordMap) = remember(text, highlightColor, textColor, highlightRange, readingBg) {
         val map = mutableListOf<Pair<IntRange, LugatEntry>>()
         val annotated = buildAnnotatedString {
-            val pattern = java.util.regex.Pattern.compile("([\\p{L}\\p{M}\\-’']+)|([^\\p{L}\\p{M}\\-’']+)")
+            val pattern = java.util.regex.Pattern.compile("([\\p{L}\\p{M}\\-‑’']+)|([^\\p{L}\\p{M}\\-‑’']+)")
             val matcher = pattern.matcher(text)
 
             while (matcher.find()) {
                 val token = matcher.group() ?: continue
                 val start = length
-                val entry = findLugatEntry(token)
+                val entry = if (!containsArabic(token)) findLugatEntry(token) else null
 
                 if (entry != null) {
                     pushStringAnnotation(tag = "LUGAT", annotation = entry.word)
@@ -1114,17 +1242,27 @@ fun LugatInteractiveText(
                     append(token)
                 }
             }
+            if (highlightRange != null && text.isNotEmpty()) {
+                val s = highlightRange.first.coerceIn(0, length)
+                val e = (highlightRange.last + 1).coerceIn(s, length)
+                if (e > s) {
+                    addStyle(SpanStyle(background = readingBg), s, e)
+                }
+            }
         }
         Pair(annotated, map)
     }
 
     ClickableText(
         text = annotatedString,
-        modifier = modifier,
+        modifier = modifier.fillMaxWidth(),
         style = TextStyle(
             fontSize = fontSize.sp,
             lineHeight = (fontLineHeight(fontSize)).sp,
-            color = textColor
+            fontWeight = if (isHeader) FontWeight.Bold else FontWeight.Normal,
+            color = textColor,
+            hyphens = Hyphens.None,
+            lineBreak = LineBreak.Paragraph
         ),
         onTextLayout = onTextLayout,
         onClick = { offset ->
@@ -1145,17 +1283,19 @@ private fun fontLineHeight(fontSize: Float): Float = fontSize * 1.65f
 
 @Composable
 fun AudioPlayerBar(
+    sectionId: String,
     audioResName: String?,
     title: String,
-    text: String,
+    segments: List<ReadingSegment>,
     rate: Float,
     autoPlay: Boolean = false,
     onAutoPlayConsumed: () -> Unit = {},
     onTtsSpeakingChange: (Boolean) -> Unit = {},
+    onActiveSegmentChange: (Int) -> Unit = {},
     onProgress: (Float) -> Unit = {}
 ) {
     val ctx = LocalContext.current
-    var useTts by remember { mutableStateOf(false) }
+    var useTts by remember(sectionId) { mutableStateOf(false) }
 
     val resId = remember(audioResName) {
         rawResIdByName(ctx, audioResName)
@@ -1173,7 +1313,7 @@ fun AudioPlayerBar(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        "🤖 Cihaz Metin Okuması (TTS)",
+                        "🤖 Erkek Sesli Okuma (TTS)",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold
                     )
@@ -1185,11 +1325,13 @@ fun AudioPlayerBar(
                 }
                 Spacer(Modifier.height(6.dp))
                 SpeakButton(
-                    text = text,
+                    sectionId = sectionId,
+                    segments = segments,
                     rate = rate,
                     autoPlay = autoPlay && resId == 0,
                     onAutoPlayConsumed = onAutoPlayConsumed,
-                    onSpeakingChange = onTtsSpeakingChange
+                    onSpeakingChange = onTtsSpeakingChange,
+                    onActiveSegmentChange = onActiveSegmentChange
                 )
             }
         }
@@ -1295,55 +1437,60 @@ fun AudioPlayerBar(
     }
 }
 
-/** Metni Türkçe cihaz sesiyle okur (TTS). */
+/** Metni Türkçe ve Arapça erkek cihaz sesiyle okur (TTS) ve okunan cümleyi bildirir. */
 @Composable
 fun SpeakButton(
-    text: String,
+    sectionId: String,
+    segments: List<ReadingSegment>,
     rate: Float,
     autoPlay: Boolean = false,
     onAutoPlayConsumed: () -> Unit = {},
-    onSpeakingChange: (Boolean) -> Unit = {}
+    onSpeakingChange: (Boolean) -> Unit = {},
+    onActiveSegmentChange: (Int) -> Unit = {}
 ) {
     val ctx = LocalContext.current
     var speaking by remember { mutableStateOf(false) }
     var ready by remember { mutableStateOf(false) }
 
-    LaunchedEffect(speaking) {
-        onSpeakingChange(speaking)
+    val currentOnSpeakingChange by rememberUpdatedState(onSpeakingChange)
+    val currentOnActiveSegmentChange by rememberUpdatedState(onActiveSegmentChange)
+
+    val controller = remember {
+        MaleTtsController(
+            context = ctx,
+            onReadyChange = { ready = it },
+            onSpeakingChange = {
+                speaking = it
+                currentOnSpeakingChange(it)
+            },
+            onSegmentStart = { segIdx ->
+                currentOnActiveSegmentChange(segIdx)
+            }
+        )
     }
 
-    val tts = remember {
-        var engine: TextToSpeech? = null
-        engine = TextToSpeech(ctx) { status ->
-            if (status == TextToSpeech.SUCCESS) {
-                val r = engine?.setLanguage(Locale("tr", "TR"))
-                ready = r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED
-            }
-        }
-        engine
+    LaunchedEffect(sectionId) {
+        controller.stop()
     }
+
     DisposableEffect(Unit) {
-        onDispose { tts.stop(); tts.shutdown() }
+        onDispose { controller.shutdown() }
     }
 
     fun startSpeaking() {
-        val chunks = text.split("\n\n").map { it.trim() }.filter { it.isNotEmpty() }
-        if (chunks.isEmpty()) return
-        val lastId = "u${chunks.size - 1}"
-        tts.setSpeechRate(rate)
-        tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-            override fun onStart(utteranceId: String?) {}
-            override fun onDone(utteranceId: String?) { if (utteranceId == lastId) speaking = false }
-            @Deprecated("Deprecated in Java")
-            override fun onError(utteranceId: String?) { speaking = false }
-        })
-        chunks.forEachIndexed { i, c ->
-            tts.speak(c, TextToSpeech.QUEUE_ADD, null, "u$i")
+        val items = segments.map { seg ->
+            MaleTtsController.TtsItem(
+                segmentIndex = seg.globalIndex,
+                text = seg.rawText,
+                isArabic = seg.isArabic,
+                phoneticFallback = if (seg.isArabic) arabicPhoneticFor(seg.rawText) else null
+            )
         }
-        speaking = true
+        if (items.isEmpty()) return
+        controller.speakItems(items, rate)
     }
 
-    LaunchedEffect(ready, autoPlay) {
+    LaunchedEffect(ready, autoPlay, sectionId) {
         if (ready && autoPlay && !speaking) {
             startSpeaking()
             onAutoPlayConsumed()
@@ -1352,7 +1499,7 @@ fun SpeakButton(
 
     Button(onClick = {
         if (speaking) {
-            tts.stop(); speaking = false
+            controller.stop()
         } else if (!ready) {
             Toast.makeText(
                 ctx,
@@ -1368,9 +1515,81 @@ fun SpeakButton(
 }
 
 @Composable
-fun DuaScreen(prefs: Prefs, activeSection: Section) {
+fun DuaScreen(prefs: Prefs, activeSection: Section, rate: Float = 1.0f) {
+    val ctx = LocalContext.current
     var count by remember { mutableIntStateOf(prefs.zikir) }
     val specificDuas = remember(activeSection.id) { devaDuasFor(activeSection) }
+
+    var ttsReady by remember { mutableStateOf(false) }
+    var activeDuaKey by remember { mutableStateOf<String?>(null) }
+    var activeDuaPart by remember { mutableIntStateOf(-1) } // 0 = Arapça, 1 = Türkçe açıklama/anlam
+
+    val duaTts = remember {
+        MaleTtsController(
+            context = ctx,
+            onReadyChange = { ttsReady = it },
+            onSpeakingChange = { isSpeaking ->
+                if (!isSpeaking) {
+                    activeDuaKey = null
+                    activeDuaPart = -1
+                }
+            },
+            onSegmentStart = { partIdx ->
+                activeDuaPart = partIdx
+            }
+        )
+    }
+
+    DisposableEffect(Unit) {
+        onDispose { duaTts.shutdown() }
+    }
+
+    fun toggleDuaSpeak(key: String, dua: Dua) {
+        if (activeDuaKey == key) {
+            duaTts.stop()
+            return
+        }
+        if (!ttsReady) {
+            Toast.makeText(
+                ctx,
+                "Türkçe ses verisi bulunamadı. Telefon ayarlarından 'Metin okuma' için Türkçe sesi indirin.",
+                Toast.LENGTH_LONG
+            ).show()
+            return
+        }
+        val items = mutableListOf<MaleTtsController.TtsItem>()
+        if (dua.arabic.isNotBlank()) {
+            // Okunuşu satırını fallback olarak çıkar
+            val okunus = dua.text.substringAfter("Okunuşu:", "")
+                .substringBefore("Türkçe Anlamı:")
+                .trim()
+            items.add(
+                MaleTtsController.TtsItem(
+                    segmentIndex = 0,
+                    text = dua.arabic,
+                    isArabic = true,
+                    phoneticFallback = okunus.ifBlank { null }
+                )
+            )
+        }
+        val meaningPart = dua.text.substringAfter("Türkçe Anlamı", dua.text)
+            .removePrefix(" ve Müjdesi:")
+            .removePrefix(":")
+            .trim()
+        if (meaningPart.isNotBlank()) {
+            items.add(
+                MaleTtsController.TtsItem(
+                    segmentIndex = 1,
+                    text = meaningPart,
+                    isArabic = false
+                )
+            )
+        }
+        if (items.isNotEmpty()) {
+            activeDuaKey = key
+            duaTts.speakItems(items, rate)
+        }
+    }
 
     LazyColumn(
         Modifier.padding(horizontal = 16.dp),
@@ -1401,26 +1620,14 @@ fun DuaScreen(prefs: Prefs, activeSection: Section) {
             }
         }
         items(specificDuas) { d ->
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
-            ) {
-                Column(Modifier.padding(18.dp)) {
-                    Text(
-                        d.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        d.text,
-                        fontSize = 18.sp,
-                        lineHeight = 28.sp,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
-                }
-            }
+            val key = "spec_${d.title}"
+            DuaCard(
+                dua = d,
+                isSecondary = true,
+                isSpeaking = activeDuaKey == key,
+                activePart = if (activeDuaKey == key) activeDuaPart else -1,
+                onToggleSpeak = { toggleDuaSpeak(key, d) }
+            )
         }
         item {
             Card(Modifier.fillMaxWidth()) {
@@ -1443,12 +1650,134 @@ fun DuaScreen(prefs: Prefs, activeSection: Section) {
             )
         }
         items(duas) { d ->
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(18.dp)) {
-                    Text(d.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(6.dp))
-                    Text(d.text, fontSize = 18.sp, lineHeight = 28.sp)
+            val key = "gen_${d.title}"
+            DuaCard(
+                dua = d,
+                isSecondary = false,
+                isSpeaking = activeDuaKey == key,
+                activePart = if (activeDuaKey == key) activeDuaPart else -1,
+                onToggleSpeak = { toggleDuaSpeak(key, d) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun DuaCard(
+    dua: Dua,
+    isSecondary: Boolean,
+    isSpeaking: Boolean,
+    activePart: Int,
+    onToggleSpeak: () -> Unit
+) {
+    val containerColor = if (isSecondary) {
+        MaterialTheme.colorScheme.secondaryContainer
+    } else {
+        MaterialTheme.colorScheme.surfaceVariant
+    }
+    val contentColor = if (isSecondary) {
+        MaterialTheme.colorScheme.onSecondaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = containerColor)
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = dua.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = contentColor,
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(Modifier.width(8.dp))
+                FilledTonalButton(
+                    onClick = onToggleSpeak,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                ) {
+                    Text(if (isSpeaking) "⏹ Durdur" else "🔊 Dinle", fontSize = 13.sp)
                 }
+            }
+
+            if (dua.arabic.isNotBlank()) {
+                Spacer(Modifier.height(10.dp))
+                val isArabicActive = isSpeaking && activePart == 0
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(10.dp),
+                    color = if (isArabicActive) {
+                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f)
+                    } else {
+                        MaterialTheme.colorScheme.surface.copy(alpha = 0.65f)
+                    },
+                    border = BorderStroke(
+                        width = if (isArabicActive) 2.dp else 1.dp,
+                        color = if (isArabicActive) Color(0xFFC02222) else MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
+                    )
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (isArabicActive) {
+                            Text(
+                                text = "➤",
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFFC02222),
+                                modifier = Modifier.padding(end = 6.dp)
+                            )
+                        }
+                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                            Text(
+                                text = dua.arabic,
+                                modifier = Modifier.weight(1f),
+                                style = TextStyle(
+                                    fontSize = 23.sp,
+                                    lineHeight = 42.sp,
+                                    fontFamily = FontFamily.Serif,
+                                    fontWeight = FontWeight.Medium,
+                                    textAlign = TextAlign.Center,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    hyphens = Hyphens.None,
+                                    lineBreak = LineBreak.Paragraph
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(10.dp))
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                if (isSpeaking && activePart == 1) {
+                    Text(
+                        text = "➤",
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFFC02222),
+                        modifier = Modifier.padding(end = 6.dp, top = 2.dp)
+                    )
+                }
+                Text(
+                    text = dua.text,
+                    modifier = Modifier.weight(1f),
+                    style = TextStyle(
+                        fontSize = 17.sp,
+                        lineHeight = 27.sp,
+                        color = contentColor,
+                        hyphens = Hyphens.None,
+                        lineBreak = LineBreak.Paragraph
+                    )
+                )
             }
         }
     }

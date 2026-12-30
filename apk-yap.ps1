@@ -1,4 +1,4 @@
-# Windows (PowerShell): Android SDK + Gradle kurar, APK'yı derler.
+﻿# Windows (PowerShell): Android SDK + Gradle kurar, APK'yı derler.
 # Her şey %USERPROFILE%\gemini klasörüne konur. Klasörü değiştirmek için $Klasor parametresi verilebilir.
 param([string]$Klasor)
 $ErrorActionPreference = "Stop"
@@ -36,6 +36,7 @@ if (-not $Klasor -and (Test-Path "$env:LOCALAPPDATA\Android\Sdk\platforms\androi
   & $sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 }
 
+$env:GRADLE_USER_HOME = "C:\Users\Nihat\Documents\Gemini\_cache\gradle"
 $env:ANDROID_HOME = $Sdk
 "sdk.dir=" + ($Sdk -replace '\\', '/') | Out-File -Encoding ascii "$Proje\local.properties"
 Set-Location $Proje
@@ -57,6 +58,10 @@ if (Test-Path $gradlew) {
 
 Write-Host ">> APK derleniyor (Release)..."
 & $gradleCmd assembleRelease --no-daemon
+if ($LASTEXITCODE -ne 0) {
+  Write-Host "HATA: Gradle derlemesi basarisiz oldu (kod: $LASTEXITCODE)."
+  exit $LASTEXITCODE
+}
 
 New-Item -ItemType Directory -Force -Path $Gemini | Out-Null
 

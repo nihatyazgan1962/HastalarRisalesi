@@ -33,6 +33,7 @@ data class Section(
 
 data class Dua(
     val title: String,
+    val arabic: String = "",
     val text: String
 )
 
@@ -47,7 +48,7 @@ val sections = listOf(
         profile = "Hastalara Manevi Reçete",
         profileDesc = "Hastalara bir merhem, bir teselli ve geçmiş olsun makamında yazılmıştır.",
         categoryId = "sabir",
-        body = """Yirmibeşinci Lem'aTocTitle=Yirmibeşinci Lem'a (Hastalar Risalesi)Section=
+        body = """Yirmibeşinci Lem'a (Hastalar Risalesi)
 
 Yirmi beş Devâdır
 
@@ -55,7 +56,7 @@ Hastalara bir merhem, bir tesellî, manevî bir reçete, bir iyâdetü'l‑marî
 
 İhtar ve İ'tizar: Bu manevî reçete, bütün yazdıklarımızın fevkınde bir sür'atle Hâşiye te'lif edildiği gibi, hem umuma muhâlif olarak, tashihâta ve dikkate vakit bulmayarak, te'lifi gibi gayet sür'atle, ancak bir defa nazardan geçirildi. Demek, müsvedde‑i evvel hükmünde müşevveş kalmıştır. Kalbe fıtrî bir sûrette gelen hâtırâtı san'atla ve dikkatle bozmamak için, yeniden tedkîkàta lüzum görmedik. Okuyan zâtlar, hususan hastalar bazı nâhoş ibarelerden veyâhut ağır kelimelerden ve ifâdelerden sıkılıp gücenmesinler; bana da duâ etsinler.
 
-﷽
+بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ
 
 اَلَّذ۪ينَ اِذَٓا اَصَابَتْهُمْ مُص۪يبَةٌ قَالُٓوا اِنَّا لِلّٰهِ وَاِنَّٓا اِلَيْهِ رَاجِعُونَ
 
@@ -162,7 +163,11 @@ Hem mâdem dünyanın zevki, lezzeti devam etmiyor; hususan meşrû olmazsa hem 
         profile = "Sıhhatin Lezzetini Kaybettiğini Düşünen Hasta",
         profileDesc = "Hastalığın aslında sıhhatteki gizli lezzeti ve nimetin kadrini fark ettiren bir ölçü olduğunu göremeyenler.",
         categoryId = "sukur",
-        body = """Ey sıhhatinin lezzetini kaybeden hasta! Senin hastalığın, sıhhatteki ni'met‑i İlâhiye’nin lezzetini kaçırmıyor; bil'akis tattırıyor, ziyâdeleştiriyor. Çünkü bir şey devam etse te'sirini kaybeder. Hattâ ehl-i hakikat müttefikan diyorlar ki: اِنَّمَا الْاَشْيَاءُ تُعْرَفُ بِاَضْدَادِهَا Yani; “Herşey zıddıyla bilinir.” Meselâ; karanlık olmazsa ışık bilinmez, lezzetsiz kalır. Soğuk olmazsa harâret anlaşılmaz, zevksiz kalır. Açlık olmazsa yemek lezzet vermez. Mide harâreti olmazsa, su içmesi zevk vermez. İllet olmazsa âfiyet zevksizdir. Maraz olmazsa sıhhat lezzetsizdir.
+        body = """Ey sıhhatinin lezzetini kaybeden hasta! Senin hastalığın, sıhhatteki ni'met‑i İlâhiye’nin lezzetini kaçırmıyor; bil'akis tattırıyor, ziyâdeleştiriyor. Çünkü bir şey devam etse te'sirini kaybeder. Hattâ ehl-i hakikat müttefikan diyorlar ki:
+
+اِنَّمَا الْاَشْيَاءُ تُعْرَفُ بِاَضْدَادِهَا
+
+Yani; “Herşey zıddıyla bilinir.” Meselâ; karanlık olmazsa ışık bilinmez, lezzetsiz kalır. Soğuk olmazsa harâret anlaşılmaz, zevksiz kalır. Açlık olmazsa yemek lezzet vermez. Mide harâreti olmazsa, su içmesi zevk vermez. İllet olmazsa âfiyet zevksizdir. Maraz olmazsa sıhhat lezzetsizdir.
 
 Mâdem Fâtır‑ı Hakîm insana her çeşit ihsânını ihsâs etmek ve herbir nev'i ni'metini tattırmak ve insanı dâima şükre sevk etmek istediğini, şu kâinâtta çeşit çeşit, hadsiz envâ'-ı ni'meti tadacak, tanıyacak derecede, gayet çok cihâzât ile insanı techiz etmesi gösteriyor ki; elbette sıhhat ve âfiyeti verdiği gibi, hastalıkları, illetleri, dertleri de verecektir.
 
@@ -251,7 +256,11 @@ Mâdem bu saatten evvelki hastalık zamanları ise sürûr veriyor. Ve mâdem, y
         categoryId = "ibadet",
         body = """Ey hastalık sebebiyle ibâdet ve evrâdından mahrum kalan ve o mahrumiyetten teessüf eden hasta! Bil ki, hadîsçe sâbittir ki; “Müttakì bir mü'min, hastalık sebebiyle yapamadığı dâimî virdinin sevâbını, hastalık zamanında yine kazanır.” Farzı mümkün olduğu kadar yerine getiren bir hasta, sabır ve tevekkül ile ve farzlarını yerine getirmekle, o ağır hastalık zamanında sâir sünnetlerin yerini, hem hàlis bir sûrette, hastalık tutar.
 
-Hem hastalık, insandaki aczini, zaafını ihsâs eder. O aczin lisânıyla ve zaafın diliyle, hâlen ve kàlen bir duâ ettirir. Cenâb‑ı Hak insana hadsiz bir acz ve nihâyetsiz bir za'f vermiş, tâ ki; dâimî bir sûrette dergâh-ı İlâhiye’ye ilticâ edip niyâz etsin, duâ etsin.قُلْ مَا يَعْبَؤُ۬ا بِكُمْ رَبّ۪ي لَوْلَا دُعَٓاؤُكُمْ Yani; “Eğer duânız olmazsa ne ehemmiyetiniz var?” âyetin sırrıyla; insanın hikmet‑i hilkati ve sebeb-i kıymeti olan samîmî duâ ve niyâzın bir sebebi hastalık olduğundan, bu nokta-i nazardan şekvâ değil, Allah’a şükretmek ve hastalığın açtığı duâ musluğunu, âfiyeti kesbetmekle kapamamak gerektir.""",
+Hem hastalık, insandaki aczini, zaafını ihsâs eder. O aczin lisânıyla ve zaafın diliyle, hâlen ve kàlen bir duâ ettirir. Cenâb‑ı Hak insana hadsiz bir acz ve nihâyetsiz bir za'f vermiş, tâ ki; dâimî bir sûrette dergâh-ı İlâhiye’ye ilticâ edip niyâz etsin, duâ etsin.
+
+قُلْ مَا يَعْبَؤُ۬ا بِكُمْ رَبّ۪ي لَوْلَا دُعَٓاؤُكُمْ
+
+Yani; “Eğer duânız olmazsa ne ehemmiyetiniz var?” âyetin sırrıyla; insanın hikmet‑i hilkati ve sebeb-i kıymeti olan samîmî duâ ve niyâzın bir sebebi hastalık olduğundan, bu nokta-i nazardan şekvâ değil, Allah’a şükretmek ve hastalığın açtığı duâ musluğunu, âfiyeti kesbetmekle kapamamak gerektir.""",
         audioRes = "deva_12"
     ),
     Section(
@@ -294,7 +303,11 @@ Evet, bir mü'min, gözüne perde çekilse ve gözü kapalı kabre girse, derece
         profile = "Ölümün Hakikatinden Ürken Hasta",
         profileDesc = "Vefatı yokluk veya sevdiklerinden ebedi ayrılık zannedip ayrılık hüznü yaşayanlar.",
         categoryId = "olum",
-        body = """Ey âh u enîn eden hasta! Hastalığın sûretine bakıp âh eyleme; mânâsına bak, oh de. Eğer hastalığın mânâsı güzel bir şey olmasa idi, Hàlık‑ı Rahîm en sevdiği ibâdına hastalıkları vermezdi. Hâlbuki, hadîs-i sahîhte vardır ki; اَشَدُّ النَّاسِ بَلَاءً اَلْاَنْبِيَاءُ ثُمَّ الْاَوْلِيَاءُ ، اَلْاَمْثَلُ فَالْاَمْثَلُ (ev kemâ kàl). Yani; “En ziyâde musîbet ve meşakkate giriftâr olanlar, insanların en iyisi, en kâmilleridirler.” Başta Hazret‑i Eyyûb Aleyhisselâm, enbiyâlar, sonra evliyâlar ve sonra ehl-i salâhat, çektikleri hastalıklara birer ibâdet-i hàlisa, birer hediye-i Rahmâniye nazarıyla bakmışlar, sabır içinde şükretmişler; Hàlık-ı Rahîm’in rahmetinden gelen bir ameliyât-ı cerrâhiye nev'inden görmüşler.
+        body = """Ey âh u enîn eden hasta! Hastalığın sûretine bakıp âh eyleme; mânâsına bak, oh de. Eğer hastalığın mânâsı güzel bir şey olmasa idi, Hàlık‑ı Rahîm en sevdiği ibâdına hastalıkları vermezdi. Hâlbuki, hadîs-i sahîhte vardır ki;
+
+اَشَدُّ النَّاسِ بَلَاءً اَلْاَنْبِيَاءُ ثُمَّ الْاَوْلِيَاءُ ، اَلْاَمْثَلُ فَالْاَمْثَلُ
+
+(ev kemâ kàl). Yani; “En ziyâde musîbet ve meşakkate giriftâr olanlar, insanların en iyisi, en kâmilleridirler.” Başta Hazret‑i Eyyûb Aleyhisselâm, enbiyâlar, sonra evliyâlar ve sonra ehl-i salâhat, çektikleri hastalıklara birer ibâdet-i hàlisa, birer hediye-i Rahmâniye nazarıyla bakmışlar, sabır içinde şükretmişler; Hàlık-ı Rahîm’in rahmetinden gelen bir ameliyât-ı cerrâhiye nev'inden görmüşler.
 
 Sen, ey âh u fîzar eden hasta! Bu nurânî kafileye iltihak etmek istersen, sabır içinde şükret. Yoksa şekvâ etsen, onlar seni kafilelerine almayacaklar. Ehl‑i gafletin çukurlarına düşersin. Karanlıklı bir yolda gideceksin.
 
@@ -311,7 +324,11 @@ Hem hastalık, dünya aşkını ve alâkasını hafifleştirdiğinden, vefât il
         categoryId = "sukur",
         body = """Ey sıkıntıdan şekvâ eden hasta! Hastalık, hayat‑ı ictimâiye-i insaniyede en mühim ve gayet güzel olan hürmet ve merhameti telkin eder. Çünkü; insanı vahşete ve merhametsizliğe sevkeden istiğnâdan kurtarıyor.
 
-Çünkü; اِنَّ الْاِنْسَانَ لَيَطْغٰى ❋ اَنْ رَاٰهُ اسْتَغْنٰى sırrıyla, sıhhat ve âfiyetten gelen istiğnâda bulunan bir nefs‑i emmâre, şâyân-ı hürmet çok uhuvvetlere karşı hürmeti hissetmez. Ve şâyân-ı merhamet ve şefkat olan musîbet-zedelere ve hastalıklılara merhameti duymaz.
+Çünkü;
+
+اِنَّ الْاِنْسَانَ لَيَطْغٰى ❋ اَنْ رَاٰهُ اسْتَغْنٰى
+
+sırrıyla, sıhhat ve âfiyetten gelen istiğnâda bulunan bir nefs‑i emmâre, şâyân-ı hürmet çok uhuvvetlere karşı hürmeti hissetmez. Ve şâyân-ı merhamet ve şefkat olan musîbet-zedelere ve hastalıklılara merhameti duymaz.
 
 Ne vakit hasta olsa, o hastalıkta aczini ve fakrını anlar, lâyık‑ı hürmet olan ihvânlarına ihtiram eder. Ziyaretine gelen veya ona yardım eden mü'min kardeşlerine karşı hürmeti hisseder. Ve rikkat-i cinsiyeden gelen şefkat-i insaniye ve en mühim bir haslet-i İslâmiye olan, musîbet-zedelere karşı merhameti hissedip, onları nefsine kıyâs ederek, onlara tam mânâsıyla acır, şefkat eder, elinden gelse muâvenet eder. Hiç olmazsa duâ eder, hiç olmazsa şer'an sünnet olan keyfini sormak için ziyaretine gider, sevâb kazanır.""",
         audioRes = "deva_16"
@@ -353,7 +370,11 @@ Bir zât, bir bîçâreyi, bir minârenin başına çıkarıyor. Minârenin her 
 
 Öyle de; bir insan hiçlikten vücûda gelip, taş olmayarak, ağaç olmayıp, hayvan kalmayarak, insan olup, müslüman olarak, çok zaman sıhhat ve âfiyet görüp yüksek bir derece‑i ni'met kazandığı hâlde; bazı ârızalarla, sıhhat ve âfiyet gibi bazı ni'metlere lâyık olmadığı veya sû-i ihtiyarıyla veya sû-i isti'mâliyle elinden kaçırdığı veyâhut eli yetişmediği için şekvâ etmek, sabırsızlık göstermek, “Aman ne yaptım, böyle başıma geldi?” diye Rubûbiyet-i İlâhiye’yi tenkid etmek gibi bir hâlet, maddî hastalıktan daha musîbetli, manevî bir hastalıktır. Kırılmış el ile döğüşmek gibi, şikâyetiyle hastalığını ziyâdeleştirir.
 
-Âkıl odur ki, لِكُلِّ مُص۪يبَةٍ اِنَّا لِلّٰهِ وَاِنَّٓا اِلَيْهِ رَاجِعُونَ sırrıyla teslîm olup sabretsin; tâ o hastalık vazifesini bitirsin, gitsin.""",
+Âkıl odur ki,
+
+لِكُلِّ مُص۪يبَةٍ اِنَّا لِلّٰهِ وَاِنَّٓا اِلَيْهِ رَاجِعُونَ
+
+sırrıyla teslîm olup sabretsin; tâ o hastalık vazifesini bitirsin, gitsin.""",
         audioRes = "deva_18"
     ),
     Section(
@@ -472,9 +493,11 @@ Cenâb‑ı Hak sizlere şifâ versin, hastalıklarınızı keffâretü'z-zünû
 
 اَللّٰهُمَّ صَلِّ عَلٰى سَيِّدِنَا مُحَمَّدٍ ، طِبِّ الْقُلُوبِ وَدَوَائِهَا وَعَافِيَةِ الْاَبْدَانِ وَشِفَائِهَا وَنُورِ الْاَبْصَارِ وَضِيَائِهَا وَعَلٰى اٰلِهِ وَصَحْبِهِ وَسَلِّمْ
 
-وَهُوَ لِكُلِّ دَاءٍ دَوَاءٌMeâli: “Bu kitab her derde dermandır.” Tevâfukât‑ı latîfedendir ki; Re'fet Bey’in birinci tesvîdden gayet sür'atle yazdığı nüsha ile beraber, Husrev’in yazdığı diğer bir nüshada, ihtiyarsız, hiç düşünmeden satır başlarında gelen elif’leri saydık. Aynen bu وَهُوَ لِكُلِّ دَاءٍ دَوَاءٌ cümlesine tevâfuk ediyor. Hâşiye Hem bu risalenin müellifinin Said ismine, bir tek fark ile yine tevâfuk ediyor. Hâşiye Yalnız, risalenin ünvânına ait yazıdaki bir elif hesaba dâhil edilmemiştir.
+وَهُوَ لِكُلِّ دَاءٍ دَوَاءٌ
 
-Cây‑i hayrettir ki; Süleyman Rüşdü’nün yazdığı nüsha, hiç elif hâtıra gelmeden ve düşünmeden, yüz on dört elif, yüz on dört şifâ‑i kudsiyeyi tazammun eden yüz on dört suver-i Kur'âniye’nin adedine tevâfukla beraber, وَهُوَ لِكُلِّ دَاءٍ دَوَاءٌ şeddeli lâm bir sayılmak cihetiyle, yüz on dört harfine tam tamına tevâfuk ediyor.""",
+Meâli: “Bu kitab her derde dermandır.” Tevâfukât‑ı latîfedendir ki; Re'fet Bey’in birinci tesvîdden gayet sür'atle yazdığı nüsha ile beraber, Husrev’in yazdığı diğer bir nüshada, ihtiyarsız, hiç düşünmeden satır başlarında gelen elif’leri saydık. Aynen bu «وَهُوَ لِكُلِّ دَاءٍ دَوَاءٌ» cümlesine tevâfuk ediyor. Hâşiye Hem bu risalenin müellifinin Said ismine, bir tek fark ile yine tevâfuk ediyor. Hâşiye Yalnız, risalenin ünvânına ait yazıdaki bir elif hesaba dâhil edilmemiştir.
+
+Cây‑i hayrettir ki; Süleyman Rüşdü’nün yazdığı nüsha, hiç elif hâtıra gelmeden ve düşünmeden, yüz on dört elif, yüz on dört şifâ‑i kudsiyeyi tazammun eden yüz on dört suver-i Kur'âniye’nin adedine tevâfukla beraber, «وَهُوَ لِكُلِّ دَاءٍ دَوَاءٌ» şeddeli lâm bir sayılmak cihetiyle, yüz on dört harfine tam tamına tevâfuk ediyor.""",
         audioRes = "deva_25"
     ),
     Section(
@@ -491,7 +514,8 @@ Cây‑i hayrettir ki; Süleyman Rüşdü’nün yazdığı nüsha, hiç elif h�
 val duas = listOf(
     Dua(
         title = "Hz. Eyyûb'un (A.S.) Şifa Duası",
-        text = """Arapça Okunuşu:
+        arabic = "أَنِّي مَسَّنِيَ الضُّرُّ وَأَنْتَ أَرْحَمُ الرَّاحِمِينَ",
+        text = """Okunuşu:
 "Ennî messeniyed-durru ve ente erhamur-râhimîn." (Enbiyâ, 83)
 
 Türkçe Anlamı:
@@ -502,7 +526,8 @@ Hazret-i Eyyûb Aleyhisselâm'ın bu münâcatı, hem samimi bir teslimiyet hem 
     ),
     Dua(
         title = "Peygamber Efendimiz'in (S.A.V.) Şifa Duası",
-        text = """Arapça Okunuşu:
+        arabic = "اَللّٰهُمَّ رَبَّ النَّاسِ أَذْهِبِ الْبَأْسَ، اِشْفِ أَنْتَ الشَّافِي، لَا شِفَاءَ إِلَّا شِفَاؤُكَ، شِفَاءً لَا يُغَادِرُ سَقَمًا",
+        text = """Okunuşu:
 "Allâhümme Rabben-nâs! Ezhibil-be's, işfi ente'ş-şâfî, lâ şifâe illâ şifâük, şifâen lâ yuğâdiru sekamâ."
 
 Türkçe Anlamı:
@@ -510,7 +535,8 @@ Türkçe Anlamı:
     ),
     Dua(
         title = "Cebrail'in (A.S.) Okuduğu Şifa Duası",
-        text = """Arapça Okunuşu:
+        arabic = "بِسْمِ اللّٰهِ أَرْقِيكَ، مِنْ كُلِّ شَيْءٍ يُؤْذِيكَ، مِنْ شَرِّ كُلِّ نَفْسٍ أَوْ عَيْنِ حَاسِدٍ، اللّٰهُ يَشْفِيكَ، بِسْمِ اللّٰهِ أَرْقِيكَ",
+        text = """Okunuşu:
 "Bismillâhi erkîke, min külli şey'in yü'zîke, min şerri külli nefsin ev aynin hâsid, Allâhu yeşfîke, bismillâhi erkîke."
 
 Türkçe Anlamı:
@@ -518,7 +544,8 @@ Türkçe Anlamı:
     ),
     Dua(
         title = "Ağrı ve Sancılara Karşı Dua",
-        text = """Arapça Okunuşu:
+        arabic = "بِسْمِ اللّٰهِ (٣) ❋ أَعُوذُ بِعِزَّةِ اللّٰهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ (٧)",
+        text = """Okunuşu:
 Sağ elini ağrıyan yere koyup 3 kere "Bismillâh" dedikten sonra 7 kere:
 "Eûzü bi-izzetillâhi ve kudretihî min şerri mâ ecidü ve uhâziru."
 
@@ -527,7 +554,8 @@ Türkçe Anlamı:
     ),
     Dua(
         title = "Sabır ve Ferahlık Duası",
-        text = """Arapça Okunuşu:
+        arabic = "رَبَّنَا أَفْرِغْ عَلَيْنَا صَبْرًا وَثَبِّتْ أَقْدَامَنَا ❋ لَا إِلٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ",
+        text = """Okunuşu:
 "Rabbenâ efrığ aleynâ sabran ve sebbit ekdâmenâ." (Bakara, 250)
 "Lâ ilâhe illâ ente sübhâneke innî küntü minez-zâlimîn." (Enbiyâ, 87)
 
@@ -542,7 +570,8 @@ fun devaDuasFor(section: Section): List<Dua> {
         "sabir" -> listOf(
             Dua(
                 title = "Kur'an-ı Kerim'den Sabır ve Teslimiyet Duası",
-                text = """Arapça Okunuşu:
+                arabic = "إِنَّا لِلّٰهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ ❋ رَبَّنَا أَفْرِغْ عَلَيْنَا صَبْرًا وَثَبِّتْ أَقْدَامَنَا",
+                text = """Okunuşu:
 "İnnâ lillâhi ve innâ ileyhi râciûn." (Bakara, 156)
 "Rabbenâ efrığ aleynâ sabran ve sebbit ekdâmenâ." (Bakara, 250)
 
@@ -552,7 +581,8 @@ Türkçe Anlamı:
             ),
             Dua(
                 title = "Hadîs-i Şerîf'ten Ağrı ve Tahammül Duası",
-                text = """Arapça Okunuşu:
+                arabic = "أَعُوذُ بِعِزَّةِ اللّٰهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ",
+                text = """Okunuşu:
 Sağ el ağrıyan yere konup 3 kere "Bismillâh" dedikten sonra 7 kere:
 "Eûzü bi-izzetillâhi ve kudretihî min şerri mâ ecidü ve uhâziru." (Müslim, Selâm, 67)
 
@@ -563,7 +593,8 @@ Türkçe Anlamı:
         "vehim" -> listOf(
             Dua(
                 title = "Kur'an-ı Kerim'den Şifa ve Gönül Ferahlığı Duası",
-                text = """Arapça Okunuşu:
+                arabic = "وَإِذَا مَرِضْتُ فَهُوَ يَشْفِينِ ❋ لَا إِلٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ",
+                text = """Okunuşu:
 "Ve izâ meridtü fehuve yeşfîn." (Şuarâ, 80)
 "Lâ ilâhe illâ ente sübhâneke innî küntü minez-zâlimîn." (Enbiyâ, 87)
 
@@ -573,7 +604,8 @@ Türkçe Anlamı:
             ),
             Dua(
                 title = "Hadîs-i Şerîf'ten Vehim ve Kedere Karşı Dua",
-                text = """Arapça Okunuşu:
+                arabic = "اَللّٰهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ",
+                text = """Okunuşu:
 "Allâhümme innî eûzü bike minel-hemmi vel-hazen, vel-aczi vel-kesel." (Buhârî, Daavât, 40; Ebû Dâvûd, Edeb, 101)
 
 Türkçe Anlamı:
@@ -583,7 +615,8 @@ Türkçe Anlamı:
         "ibadet" -> listOf(
             Dua(
                 title = "Kur'an-ı Kerim'den İbadet ve Kulluk Duası",
-                text = """Arapça Okunuşu:
+                arabic = "رَبِّ اجْعَلْنِي مُقِيمَ الصَّلَاةِ وَمِنْ ذُرِّيَّتِي رَبَّنَا وَتَقَبَّلْ دُعَاءِ",
+                text = """Okunuşu:
 "Rabbi'c-alnî mukîmes-salâti ve min zürriyyetî, Rabbenâ ve tekabbel duâ." (İbrâhîm, 40)
 
 Türkçe Anlamı:
@@ -591,7 +624,8 @@ Türkçe Anlamı:
             ),
             Dua(
                 title = "Hadîs-i Şerîf'ten Zikir, Şükür ve İbadet Yardımı Duası",
-                text = """Arapça Okunuşu:
+                arabic = "اَللّٰهُمَّ أَعِنِّي عَلٰى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ",
+                text = """Okunuşu:
 "Allâhümme einnî alâ zikrike ve şükrike ve husni ibâdetik." (Ebû Dâvûd, Vitir, 26)
 
 Türkçe Anlamı ve Müjdesi:
@@ -602,7 +636,8 @@ Türkçe Anlamı ve Müjdesi:
         "olum" -> listOf(
             Dua(
                 title = "Kur'an-ı Kerim'den Güzel Akıbet ve İman Selameti Duası",
-                text = """Arapça Okunuşu:
+                arabic = "تَوَفَّنِي مُسْلِمًا وَأَلْحِقْنِي بِالصَّالِحِينَ",
+                text = """Okunuşu:
 "Teveffenî müslimen ve elhıknî bis-sâlihîn." (Yûsuf, 101)
 
 Türkçe Anlamı:
@@ -610,7 +645,8 @@ Türkçe Anlamı:
             ),
             Dua(
                 title = "Hadîs-i Şerîf'ten Hayırlı Ömür ve Teslimiyet Duası",
-                text = """Arapça Okunuşu:
+                arabic = "اَللّٰهُمَّ أَحْيِنِي مَا كَانَتِ الْحَيَاةُ خَيْرًا لِي، وَتَوَفَّنِي إِذَا كَانَتِ الْوَفَاةُ خَيْرًا لِي",
+                text = """Okunuşu:
 "Allâhümme ahyinî mâ kânetil-hayâtü hayran lî ve teveffenî izâ kânetil-vefâtü hayran lî." (Buhârî, Merdâ, 19; Müslim, Zikir, 10)
 
 Türkçe Anlamı:
@@ -620,7 +656,8 @@ Türkçe Anlamı:
         "sukur" -> listOf(
             Dua(
                 title = "Kur'an-ı Kerim'den Nimetlere Şükür Duası",
-                text = """Arapça Okunuşu:
+                arabic = "رَبِّ أَوْزِعْنِي أَنْ أَشْكُرَ نِعْمَتَكَ الَّتِي أَنْعَمْتَ عَلَيَّ وَعَلٰى وَالِدَيَّ وَأَنْ أَعْمَلَ صَالِحًا تَرْضَاهُ",
+                text = """Okunuşu:
 "Rabbi evzi'nî en eşküre ni'metekel-letî en'amte aleyye ve alâ vâlideyye ve en a'mele sâlihan terdâhü." (Neml, 19)
 
 Türkçe Anlamı:
@@ -628,7 +665,8 @@ Türkçe Anlamı:
             ),
             Dua(
                 title = "Hadîs-i Şerîf'ten Af ve Afiyet Duası",
-                text = """Arapça Okunuşu:
+                arabic = "اَللّٰهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ",
+                text = """Okunuşu:
 "Allâhümme innî es'elükel-afve vel-âfiyete fid-dünyâ vel-âhireh." (Tirmizî, Daavât, 85; İbn Mâce, Duâ, 5)
 
 Türkçe Anlamı:
@@ -638,7 +676,8 @@ Türkçe Anlamı:
         else -> listOf(
             Dua(
                 title = "Kur'an-ı Kerim'den Hz. Eyyûb (A.S.) Rahmet Duası",
-                text = """Arapça Okunuşu:
+                arabic = "أَنِّي مَسَّنِيَ الضُّرُّ وَأَنْتَ أَرْحَمُ الرَّاحِمِينَ ❋ رَبَّنَا آتِنَا مِنْ لَدُنْكَ رَحْمَةً وَهَيِّئْ لَنَا مِنْ أَمْرِنَا رَشَدًا",
+                text = """Okunuşu:
 "Ennî messeniyed-durru ve ente erhamur-râhimîn." (Enbiyâ, 83)
 "Rabbenâ âtinâ min ledünke rahmeten ve heyyi' lenâ min emrinâ raşedâ." (Kehf, 10)
 
@@ -648,7 +687,8 @@ Türkçe Anlamı:
             ),
             Dua(
                 title = "Hadîs-i Şerîf'ten Şifa ve Refakat Duası",
-                text = """Arapça Okunuşu:
+                arabic = "اَللّٰهُمَّ رَبَّ النَّاسِ أَذْهِبِ الْبَأْسَ، اِشْفِ أَنْتَ الشَّافِي، لَا شِفَاءَ إِلَّا شِفَاؤُكَ، شِفَاءً لَا يُغَادِرُ سَقَمًا",
+                text = """Okunuşu:
 "Allâhümme Rabben-nâs! Ezhibil-be's, işfi ente'ş-şâfî, lâ şifâe illâ şifâük, şifâen lâ yuğâdiru sekamâ." (Buhârî, Tıb, 38)
 
 Türkçe Anlamı:

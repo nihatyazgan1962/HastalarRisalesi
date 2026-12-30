@@ -1,4 +1,4 @@
-﻿.gradle/
+.gradle/
 build/
 app/build/
 .idea/
@@ -10,3 +10,9 @@ local.properties
 .externalNativeBuild/
 captures/
 *.log
+*.apk
+*.aab
+*.jks
+*.keystore
+keystore.properties
+*.part

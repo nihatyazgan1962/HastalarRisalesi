@@ -1,4 +1,4 @@
-package com.nihatyazgan.hastalarisalesi
+package com.nihatyazgan.hastalarrisalesi
 
 import android.Manifest
 import android.app.Activity

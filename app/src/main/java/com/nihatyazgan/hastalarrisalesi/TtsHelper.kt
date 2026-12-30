@@ -1,4 +1,4 @@
-package com.nihatyazgan.hastalarisalesi
+package com.nihatyazgan.hastalarrisalesi
 
 import android.content.Context
 import android.os.Handler

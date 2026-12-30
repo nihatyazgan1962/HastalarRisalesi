@@ -13,11 +13,11 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.nihatyazgan.hastalarisalesi"
+    namespace = "com.nihatyazgan.hastalarrisalesi"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.nihatyazgan.hastalarisalesi"
+        applicationId = "com.nihatyazgan.hastalarrisalesi"
         minSdk = 24
         targetSdk = 34
         versionCode = 1

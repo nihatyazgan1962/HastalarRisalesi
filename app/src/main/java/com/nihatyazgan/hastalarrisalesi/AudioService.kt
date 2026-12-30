@@ -1,4 +1,4 @@
-package com.nihatyazgan.hastalarisalesi
+package com.nihatyazgan.hastalarrisalesi
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -245,8 +245,8 @@ class AudioService : Service() {
         private const val EXTRA_RES_ID = "res_id"
         private const val EXTRA_SECTION_ID = "section_id"
         private const val EXTRA_FROM_REMINDER = "from_reminder"
-        private const val ACTION_PLAY_RES = "com.nihatyazgan.hastalarisalesi.ACTION_PLAY_RES"
-        private const val ACTION_STOP = "com.nihatyazgan.hastalarisalesi.ACTION_STOP"
+        private const val ACTION_PLAY_RES = "com.nihatyazgan.hastalarrisalesi.ACTION_PLAY_RES"
+        private const val ACTION_STOP = "com.nihatyazgan.hastalarrisalesi.ACTION_STOP"
 
         fun startService(ctx: Context, title: String) {
             try {

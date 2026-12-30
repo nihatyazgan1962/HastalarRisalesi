@@ -1,4 +1,4 @@
-﻿# Windows (PowerShell): Android SDK + Gradle kurar, APK'yı derler.
+# Windows (PowerShell): Android SDK + Gradle kurar, APK'yı derler.
 # Her şey %USERPROFILE%\gemini klasörüne konur. Klasörü değiştirmek için $Klasor parametresi verilebilir.
 param([string]$Klasor)
 $ErrorActionPreference = "Stop"
@@ -66,12 +66,11 @@ if ($LASTEXITCODE -ne 0) {
 New-Item -ItemType Directory -Force -Path $Gemini | Out-Null
 
 if (Test-Path "app\build\outputs\apk\release\Hastalar Risalesi.apk") {
-  Copy-Item "app\build\outputs\apk\release\Hastalar Risalesi.apk" "Hastalar Risalesi.apk" -Force
   Copy-Item "app\build\outputs\apk\release\Hastalar Risalesi.apk" "$Gemini\Hastalar Risalesi.apk" -Force
 }
 
 Write-Host ""
 Write-Host "TAMAM. Uretilen APK dosyasi:"
-if (Test-Path "Hastalar Risalesi.apk") {
-  Write-Host "Release APK (Imzali): $Proje\Hastalar Risalesi.apk"
+if (Test-Path "$Gemini\Hastalar Risalesi.apk") {
+  Write-Host "Release APK (Imzali): $Gemini\Hastalar Risalesi.apk"
 }

@@ -25,9 +25,9 @@ Bediüzzaman Said Nursi Hazretleri'nin Risale-i Nur Külliyatı'ndan **Hastalar 
 
 - **Platform:** Android (minSdk 24 / Android 7.0+, targetSdk 34)
 - **Teknoloji:** Kotlin + Jetpack Compose (Material 3)
-- **Paket Adı:** `com.nihatyazgan.hastalarisalesi`
+- **Paket Adı:** `com.nihatyazgan.hastalarrisalesi`
 - **Ses ve Bildirimler:** 25 Devâ için yerleşik ses dosyaları (`res/raw/*.ogg`), dualar için Türkçe TTS desteği (cihazda Türkçe ses verisi yüklü olmalıdır) ve zamanlanmış günlük hatırlatmalar.
-- **İçerik Yapısı:** Bölüm metinleri ve ruh haline göre öneri eşleşmeleri (`moods`) `app/src/main/java/com/nihatyazgan/hastalarisalesi/Content.kt` dosyasında, kelime anlamları `Lugat.kt` dosyasında yer alır.
+- **İçerik Yapısı:** Bölüm metinleri ve ruh haline göre öneri eşleşmeleri (`moods`) `app/src/main/java/com/nihatyazgan/hastalarrisalesi/Content.kt` dosyasında, kelime anlamları `Lugat.kt` dosyasında yer alır.
 
 ---
 

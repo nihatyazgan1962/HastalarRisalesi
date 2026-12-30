@@ -1,4 +1,4 @@
-package com.nihatyazgan.hastalarisalesi
+package com.nihatyazgan.hastalarrisalesi
 
 data class LugatEntry(
     val word: String,
